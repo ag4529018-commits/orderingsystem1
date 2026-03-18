@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RY Prime Watches — Premium Timepieces</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<div id="splashScreen">
+  <div class="splash-logo-wrap">
+    <div class="splash-watch-ring">
+      <div class="splash-icon">⌚</div>
+    </div>
+    <div class="splash-brand">RY Prime Watches</div>
+    <div class="splash-sub">Authorized Dealer</div>
+    <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
+    <div class="splash-tagline">Premium · Authentic · Timeless</div>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⌚</div>
+    <div>RY Prime Watches<span class="logo-sub">Authorized Dealer</span></div>
+  </div>
+  <div class="header-right" id="headerRight" style="display:none;">
+    <button class="bell-btn" onclick="toggleNotifPanel()" title="Notifications">
+      🔔<span class="bell-dot" id="bellDot"></span>
+    </button>
+    <div style="position:relative;">
+      <button class="theme-picker-btn" onclick="toggleThemePicker()" id="themeBtn" title="Change theme color">🎨</button>
+      <div class="theme-picker-panel" id="themePickerPanel">
+        <div class="theme-picker-label">Theme Color</div>
+        <div class="theme-swatches" id="themeSwatches"></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--text3);" id="themeNameLabel">Current: Amber Gold</div>
+      </div>
+    </div>
+    <button class="dm-toggle" onclick="toggleDark()" id="dmBtn" title="Toggle dark mode">🌙</button>
+  </div>
+  <div id="headerRightAuth">
+    <button class="dm-toggle" onclick="toggleDark()" id="dmBtnAuth" title="Toggle dark mode" style="margin-top:0;">🌙</button>
+  </div>
+</header>
+
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-head">
+    <span>Notifications</span>
+    <span style="cursor:pointer;color:var(--accent);font-size:12px;" onclick="clearNotifs()">Clear all</span>
+  </div>
+  <div id="notifList"><div class="notif-empty">No notifications yet.</div></div>
+</div>
+
+<div id="notif"></div>
+
+<!-- AUTH -->
+<div class="container" id="authSec">
+  <div id="loginCard" class="card">
+    <h2>Sign In</h2>
+    <div><label style="font-size:12px;color:var(--text3);font-weight:600;letter-spacing:0.5px;">USERNAME</label>
+    <input id="logU" placeholder="Your username" autocomplete="username"></div>
+    <div style="margin-top:12px;"><label style="font-size:12px;color:var(--text3);font-weight:600;letter-spacing:0.5px;">PASSWORD</label>
+    <div class="input-wrap"><input id="logP" type="password" placeholder="Your password" autocomplete="current-password"><span class="pw-tog" onclick="togPw('logP',this)">Show</span></div></div>
+    <button onclick="doLogin()" style="margin-top:16px;">Sign In</button>
+    <button class="btn-secondary" onclick="doGuest()">Continue as Guest</button>
+    <div style="margin-top:14px;display:flex;gap:18px;">
+      <span class="sml" onclick="showCard('regCard')">Create Account →</span>
+      <span class="sml" onclick="showCard('rstCard')">Forgot Password?</span>
+    </div>
+  </div>
+  <div id="regCard" class="card" style="display:none;">
+    <h2>Create Account</h2>
+    <input id="regU" placeholder="Username" autocomplete="username">
+    <div class="input-wrap" style="margin-top:10px;"><input id="regP" type="password" placeholder="Password (min 4 chars)" autocomplete="new-password"><span class="pw-tog" onclick="togPw('regP',this)">Show</span></div>
+    <div class="input-wrap" style="margin-top:10px;"><input id="regP2" type="password" placeholder="Confirm Password" autocomplete="new-password"><span class="pw-tog" onclick="togPw('regP2',this)">Show</span></div>
+    <div style="margin-top:12px;">
+      <div style="font-size:12px;color:var(--text3);font-weight:700;letter-spacing:0.5px;margin-bottom:8px;">GENDER <span style="font-weight:400;color:var(--text3);font-size:11px;">(optional)</span></div>
+      <div class="gender-select-row">
+        <button class="gender-btn" id="gBtn-male" onclick="selectGender('male')">♂️ Male</button>
+        <button class="gender-btn" id="gBtn-female" onclick="selectGender('female')">♀️ Female</button>
+        <button class="gender-btn active" id="gBtn-other" onclick="selectGender('other')">⚧ Other</button>
+      </div>
+    </div>
+    <button onclick="doRegister()" style="margin-top:16px;">Create Account</button>
+    <button class="btn-secondary" onclick="showCard('loginCard')">← Back to Sign In</button>
+  </div>
+  <div id="rstCard" class="card" style="display:none;">
+    <h2>Reset Password</h2>
+    <input id="rstU" placeholder="Username">
+    <div class="input-wrap"><input id="rstP" type="password" placeholder="New Password"><span class="pw-tog" onclick="togPw('rstP',this)">Show</span></div>
+    <button onclick="doReset()">Reset Password</button>
+    <button class="btn-secondary" onclick="showCard('loginCard')">← Back</button>
+  </div>
+</div>
+
+<!-- STORE -->
+<div class="container" id="storeSec" style="display:none;">
+  <div class="store-layout">
+    <aside class="sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" onclick="switchTab('profileTab')" title="View Profile" id="sidebarAvatarWrap">👤</div>
+        <div class="sidebar-username" id="uName">—</div>
+        <div class="sidebar-role" id="uRole">Member</div>
+        <div id="sidebarGenderBadge"></div>
+        <div class="sidebar-loyalty" id="loyaltyBadge" style="display:none;">⭐ <span id="loyaltyPts">0</span> pts</div>
+        <div class="sidebar-badges">
+          <span class="sidebar-badge wish" id="wishBadge" onclick="openWishlist()">♡ 0</span>
+          <span class="sidebar-badge cart" id="cartBadge" onclick="scrollToCart()">🛒 0</span>
+        </div>
+      </div>
+      <div class="sidebar-section-label">Store</div>
+      <button class="nav-btn active" id="nav-shopTab" onclick="switchTab('shopTab')"><span class="nav-icon">🏪</span> Shop</button>
+      <button class="nav-btn" id="nav-cartTab" onclick="switchTab('cartTab')"><span class="nav-icon">🛒</span> Cart<span class="nav-badge" id="cartNavBadge" style="display:none;">0</span></button>
+      <button class="nav-btn" id="nav-trackTab" onclick="switchTab('trackTab')"><span class="nav-icon">📦</span> Track Order</button>
+      <button class="nav-btn" id="nav-histTab" onclick="switchTab('histTab')"><span class="nav-icon">📋</span> History</button>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-label">Account</div>
+      <button class="nav-btn" id="nav-profileTab" onclick="switchTab('profileTab')"><span class="nav-icon">👤</span> Profile</button>
+      <button class="nav-btn" onclick="openHelp()"><span class="nav-icon">❓</span> Help</button>
+      <button class="nav-btn" onclick="openSettings()"><span class="nav-icon">⚙️</span> Settings</button>
+      <button class="nav-btn" onclick="openAdminAuth()"><span class="nav-icon">🔐</span> Admin</button>
+      <div class="sidebar-divider"></div>
+      <button class="nav-btn danger" onclick="doLogout()"><span class="nav-icon">↩️</span> Sign Out</button>
+    </aside>
+
+    <div class="main-content">
+      <!-- SHOP TAB -->
+      <div id="shopTab" class="tab-content active">
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <input id="searchIn" placeholder="Search watches…" oninput="renderProducts();showSuggestions()" onblur="hideSuggestionsDelay()" autocomplete="off">
+            <div class="suggestions" id="suggestBox"></div>
+          </div>
+          <select id="sortSel" onchange="renderProducts()" style="flex:0 0 158px;margin-top:0;">
+            <option value="default">Sort: Default</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="name">Name A–Z</option>
+            <option value="rating">Top Rated</option>
+          </select>
+          <select id="filterSel" onchange="renderProducts()" style="flex:0 0 138px;margin-top:0;">
+            <option value="all">All Prices</option>
+            <option value="under50k">Under ₱50K</option>
+            <option value="50k-1m">₱50K – ₱1M</option>
+            <option value="over1m">Over ₱1M</option>
+          </select>
+          <select id="genderSel" onchange="renderProducts()" style="flex:0 0 130px;margin-top:0;">
+            <option value="all">👥 All</option>
+            <option value="girls">👩 Girls</option>
+            <option value="boys">👨 Boys</option>
+          </select>
+        </div>
+        <div id="recentlyViewed" style="display:none;" class="rv-strip">
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Recently Viewed</div>
+          <div class="rv-scroll" id="rvScroll"></div>
+        </div>
+        <!-- Gender fit suggestion banner (shows when girls/boys filter active) -->
+        <div id="fitSuggestionBanner" style="display:none;"></div>
+        <div class="grid" id="prodGrid"></div>
+        <div id="noResults" class="empty-state" style="display:none;"><div class="ei">🔍</div><p>No watches found.</p></div>
+        <div class="buynow-ov" id="buyNowOv">
+  <div class="buynow-panel" id="buyNowPanel">
+    <div class="buynow-header">
+      <button class="buynow-close" onclick="closeBuyNow()">✕</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;background:rgba(255,255,255,0.15);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;">⚡</div>
+        <div>
+          <h2>Buy Now</h2>
+          <div class="bh-sub">Fast checkout · Skip the cart</div>
+        </div>
+      </div>
+    </div>
+    <div class="buynow-body" id="buyNowBody"></div>
+  </div>
+</div>
+      </div>
+
+      <!-- CART TAB -->
+      <div id="cartTab" class="tab-content">
+        <div class="card">
+          <h3>Shopping Cart</h3>
+          <div id="cartItems"><div class="empty-state"><div class="ei">🛒</div><p>Your cart is empty.</p></div></div>
+          <div id="cartTots" class="tot-box" style="display:none;">
+            <div class="tr"><span>Subtotal</span><span id="tSub">₱0</span></div>
+            <div class="tr disc" id="discRow" style="display:none;"><span id="discLbl">Discount</span><span id="discAmt">–₱0</span></div>
+            <div class="tr pts" id="ptsRow" style="display:none;"><span id="ptsLbl">Points Redemption</span><span id="ptsAmt">–₱0</span></div>
+            <div class="tr"><span id="tDLbl">Delivery</span><span id="tDFee">Free</span></div>
+            <div class="tr grand"><span>Total</span><span id="tGrand">₱0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Order Options</h3>
+          <div class="section-label">Delivery Method</div>
+          <select id="delivSel" onchange="onDelivChange()" style="margin-top:4px;">
+            <option value="delivery">🛵 Delivery (+₱500)</option>
+            <option value="pickup">🏪 In-Store Pick-Up (Free)</option>
+          </select>
+          <input id="delivLoc" placeholder="Delivery address / street / sector" style="margin-top:10px;" oninput="renderCart()">
+          <div class="section-label" style="margin-top:14px;">Order Note <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></div>
+          <textarea id="orderNote" placeholder="Special instructions, gift message, etc…" style="margin-top:4px;min-height:60px;"></textarea>
+          <div class="section-label" style="margin-top:14px;">Payment Method</div>
+          <select id="paySel" style="margin-top:4px;" onchange="onPayChange()">
+            <option value="Cash">💵 Cash on Delivery / Pick-Up</option>
+            <option value="GCash">📱 GCash</option>
+            <option value="Card">💳 Credit / Debit Card</option>
+            <option value="BankTransfer">🏦 Bank Transfer</option>
+          </select>
+          <div id="gcashPanel" class="pay-panel" style="display:none;">
+            <div class="pay-panel-head"><div class="pay-panel-icon">📱</div><div><div class="pay-panel-title">GCash Payment</div><div class="pay-panel-sub">Scan QR or send to number below</div></div><div class="live-b" style="margin-left:auto;"><span class="ldot"></span>Secure</div></div>
+            <div class="pay-panel-body">
+              <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+                <div style="flex:0 0 auto;"><div style="background:#fff;border-radius:var(--radius-sm);padding:8px;display:inline-block;border:1px solid var(--border);box-shadow:var(--shadow-sm);"><div id="gcashQR" style="width:130px;height:130px;display:flex;align-items:center;justify-content:center;"></div></div><div style="font-size:10px;color:var(--text3);text-align:center;margin-top:6px;font-weight:600;">Scan with GCash App</div></div>
+                <div style="flex:1;min-width:160px;"><div class="gcash-number-box"><div class="pay-field-label">GCash Number</div><div class="gcash-number">0917-777-2077</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">Account: RY Prime Watches</div></div><div class="gcash-steps"><span>①</span> Open GCash → Scan QR or Send Money<br><span>②</span> Enter the exact amount shown<br><span>③</span> Copy your reference number below<br><span>④</span> Tap Review &amp; Checkout</div></div>
+              </div>
+              <div style="margin-top:14px;"><div class="pay-field-label">GCash Reference Number <span style="color:var(--red);">*required</span></div><input id="gcashRef" placeholder="e.g. 2077-XXXX-XXXX" style="margin-top:6px;" oninput="this.value=this.value.toUpperCase()"></div>
+            </div>
+          </div>
+          <div id="cardPanel" class="pay-panel" style="display:none;">
+            <div class="pay-panel-head"><div class="pay-panel-icon">💳</div><div><div class="pay-panel-title">Credit / Debit Card</div><div class="pay-panel-sub">Secured by RY Prime Payment Gateway</div></div><div style="display:flex;gap:5px;margin-left:auto;"><span style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--text3);font-weight:600;">VISA</span><span style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--text3);font-weight:600;">MC</span></div></div>
+            <div class="pay-panel-body">
+              <div style="margin-bottom:12px;"><div class="pay-field-label">Card Number</div><input id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" style="margin-top:6px;letter-spacing:1.5px;" oninput="fmtCard(this)"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;"><div><div class="pay-field-label">Cardholder Name</div><input id="cardName" placeholder="JUAN DELA CRUZ" style="margin-top:6px;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"></div><div><div class="pay-field-label">Expiry</div><input id="cardExp" placeholder="MM / YY" maxlength="7" style="margin-top:6px;" oninput="fmtExpiry(this)"></div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div><div class="pay-field-label">CVV</div><input id="cardCvv" placeholder="•••" maxlength="4" type="password" style="margin-top:6px;"></div><div style="display:flex;align-items:flex-end;padding-bottom:2px;"><div style="font-size:12px;color:var(--text3);line-height:1.6;">🔒 256-bit SSL<br>encrypted</div></div></div>
+            </div>
+          </div>
+          <div id="bankPanel" class="pay-panel" style="display:none;">
+            <div class="pay-panel-head"><div class="pay-panel-icon">🏦</div><div><div class="pay-panel-title">Bank Transfer</div><div class="pay-panel-sub">Send to our bank account</div></div><div class="live-b" style="margin-left:auto;"><span class="ldot"></span>Active</div></div>
+            <div class="pay-panel-body">
+              <div class="bank-box"><div class="bank-name">BDO Unibank</div><div class="bank-num">0044 8800 2077</div><div class="bank-acct">Account Name: RY Prime Watches</div></div>
+              <div class="bank-box"><div class="bank-name">Metrobank</div><div class="bank-num">5512 2077 9900</div><div class="bank-acct">Account Name: RY Prime Watches</div></div>
+              <div style="margin-top:12px;"><div class="pay-field-label">Reference / Proof of Payment <span style="color:var(--red);">*required</span></div><input id="bankRef" placeholder="Transaction reference or description" style="margin-top:6px;" oninput="this.value=this.value.toUpperCase()"></div>
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <div class="section-label">Promo Code</div>
+            <div class="promo-row"><input id="promoIn" placeholder="e.g. RYPRIME10" style="margin-top:0;text-transform:uppercase;"><button onclick="applyPromo()" class="btn-teal" style="font-size:12px;">Apply</button></div>
+            <div id="promoMsg" class="promo-msg"></div>
+          </div>
+          <div id="ptsRedeemWrap" style="margin-top:12px;display:none;">
+            <div class="section-label">Loyalty Points</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px;">You have <b id="ptsAvailDisp" style="color:var(--purple);">0 pts</b> — redeem 100 pts = ₱500 off</div>
+            <div class="promo-row"><input id="ptsIn" placeholder="Enter points (min 100)" type="number" min="100" step="100" style="margin-top:6px;"><button onclick="redeemPoints()" class="btn-purple" style="font-size:12px;">Redeem</button></div>
+            <div id="ptsMsg" style="font-size:12px;margin-top:5px;"></div>
+          </div>
+        </div>
+        <button class="btn-green" onclick="openReview()" style="font-size:14px;padding:14px;">Review &amp; Checkout →</button>
+      </div>
+
+      <!-- TRACK TAB -->
+      <div id="trackTab" class="tab-content">
+        <div class="card">
+          <h3>Track Your Order</h3>
+          <input id="trackIn" placeholder="Enter 4-digit Order ID" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')">
+          <button onclick="doTrack()" class="btn-secondary" style="margin-top:10px;">Track Order</button>
+          <div id="trackBox" style="display:none;margin-top:18px;">
+            <p id="trackSt" style="font-size:15px;font-weight:600;margin-bottom:6px;"></p>
+            <div class="pw"><div id="progBar" class="pb"></div></div>
+            <div class="sdots" id="stageDots"></div>
+            <div id="trackTimer" class="tlbl"></div>
+            <div id="etaBox" class="eta-box" style="display:none;"><div style="font-size:11px;color:var(--text3);margin-bottom:4px;">ESTIMATED ARRIVAL</div><div class="eta-time" id="etaTime">—</div></div>
+            <div id="trackDets" style="margin-top:12px;font-size:13px;color:var(--text3);line-height:2;"></div>
+            <div id="trackCancelBtn" style="margin-top:10px;display:none;"><button class="btn-danger btn-sm" onclick="cancelOrder(currentTrackId)" style="width:auto;padding:8px 16px;">✕ Cancel Order</button></div>
+            <div id="trackReceiptBtn" style="margin-top:8px;display:none;"><button class="btn-secondary btn-sm" onclick="showReceipt(currentTrackId)" style="width:auto;padding:8px 14px;">🧾 View Receipt</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="histTab" class="tab-content">
+        <div class="card"><h3>Order History</h3><div id="histList"></div></div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="profileTab" class="tab-content">
+        <div class="card">
+          <h2>My Profile</h2>
+          <div class="profile-header">
+            <div class="profile-pic-wrap">
+              <div class="profile-pic" id="profilePicDisplay">👤</div>
+              <div class="profile-pic-edit" onclick="G('profilePicInput').click()" title="Change photo">✏️</div>
+              <input type="file" id="profilePicInput" accept="image/*" style="display:none;" onchange="handleProfilePicUpload(this)">
+            </div>
+            <div>
+              <div style="font-size:20px;font-weight:700;font-family:'Lora',serif;" id="profileName">—</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px;" id="profileJoined"></div>
+              <div id="profileGenderBadge" style="margin-top:4px;"></div>
+              <div style="font-size:12px;color:var(--purple);font-weight:600;margin-top:4px;" id="profilePts"></div>
+            </div>
+          </div>
+          <div style="margin-top:10px;margin-bottom:4px;">
+            <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Update Gender</div>
+            <div class="gender-select-row" id="profileGenderRow">
+              <button class="gender-btn" id="pgBtn-male" onclick="updateProfileGender('male')">♂️ Male</button>
+              <button class="gender-btn" id="pgBtn-female" onclick="updateProfileGender('female')">♀️ Female</button>
+              <button class="gender-btn" id="pgBtn-other" onclick="updateProfileGender('other')">⚧ Other</button>
+            </div>
+          </div>
+          <div class="profile-stats" id="profileStats"></div>
+          <div class="loyalty-bar-wrap" id="loyaltyBarWrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:12px;font-weight:700;color:var(--purple);">⭐ Loyalty Points</div>
+              <div style="font-size:11px;color:var(--text3);" id="loyaltyTier"></div>
+            </div>
+            <div class="loyalty-bar"><div class="loyalty-fill" id="loyaltyFill" style="width:0%"></div></div>
+            <div style="font-size:11px;color:var(--text3);margin-top:6px;" id="loyaltyNext"></div>
+          </div>
+          <hr class="divider">
+          <h3>Change Password</h3>
+          <div class="input-wrap"><input id="cpOld" type="password" placeholder="Current password"><span class="pw-tog" onclick="togPw('cpOld',this)">Show</span></div>
+          <div class="input-wrap"><input id="cpNew" type="password" placeholder="New password (min 4 chars)" style="margin-top:8px;"><span class="pw-tog" onclick="togPw('cpNew',this)">Show</span></div>
+          <div class="input-wrap"><input id="cpNew2" type="password" placeholder="Confirm new password" style="margin-top:8px;"><span class="pw-tog" onclick="togPw('cpNew2',this)">Show</span></div>
+          <button onclick="changePassword()" style="margin-top:12px;" class="btn-teal">Update Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL OVERLAY -->
+<div class="ov" id="pdOv" onclick="ovBg('pdOv',event)">
+  <div class="ovp wide">
+    <div class="ovc" onclick="closeOv('pdOv')">✕</div>
+    <div id="pdBody"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT AUTH OVERLAY -->
+<div class="ov" id="checkoutAuthOv" onclick="ovBg('checkoutAuthOv',event)">
+  <div class="ovp" style="max-width:400px;">
+    <div class="ovc" onclick="closeOv('checkoutAuthOv')">✕</div>
+    <div style="text-align:center;margin-bottom:20px;"><div style="font-size:32px;margin-bottom:8px;">🛒</div><h2 style="margin-bottom:4px;">Almost There!</h2><p style="color:var(--text3);font-size:13px;">Sign in to complete your order.</p></div>
+    <div style="display:flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:20px;">
+      <button id="caTabLogin" onclick="caSwitch('login')" style="flex:1;border-radius:0;border:none;background:var(--accent);color:#fff;font-weight:600;padding:10px;margin:0;box-shadow:none;font-size:13px;">Sign In</button>
+      <button id="caTabReg" onclick="caSwitch('register')" style="flex:1;border-radius:0;border:none;background:var(--surface2);color:var(--text2);font-weight:500;padding:10px;margin:0;box-shadow:none;font-size:13px;">Create Account</button>
+    </div>
+    <div id="caLoginPanel">
+      <input id="caLoginU" placeholder="Username" autocomplete="username" style="margin-bottom:10px;">
+      <div class="input-wrap" style="margin-bottom:10px;"><input id="caLoginP" type="password" placeholder="Password" autocomplete="current-password"><span class="pw-tog" onclick="togPw('caLoginP',this)">Show</span></div>
+      <div id="caLoginErr" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px;"></div>
+      <button onclick="caDoLogin()">Sign In & Continue</button>
+    </div>
+    <div id="caRegPanel" style="display:none;">
+      <input id="caRegU" placeholder="Choose a username" autocomplete="username" style="margin-bottom:10px;">
+      <div class="input-wrap" style="margin-bottom:10px;"><input id="caRegP" type="password" placeholder="Password (min 4 chars)" autocomplete="new-password"><span class="pw-tog" onclick="togPw('caRegP',this)">Show</span></div>
+      <div class="input-wrap" style="margin-bottom:10px;"><input id="caRegP2" type="password" placeholder="Confirm Password" autocomplete="new-password"><span class="pw-tog" onclick="togPw('caRegP2',this)">Show</span></div>
+      <div id="caRegErr" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px;"></div>
+      <button onclick="caDoRegister()">Create Account & Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- GUEST BLOCK -->
+<div class="ov" id="guestBlockOv" onclick="ovBg('guestBlockOv',event)">
+  <div class="ovp" style="max-width:380px;text-align:center;">
+    <div class="ovc" onclick="closeGuestBlock()">✕</div>
+    <div style="font-size:36px;margin-bottom:12px;">🔒</div>
+    <h2 style="margin-bottom:8px;">Account Required</h2>
+    <p id="guestBlockMsg" style="color:var(--text2);font-size:14px;margin-bottom:6px;">You need an account to do this.</p>
+    <p style="color:var(--text3);font-size:13px;margin-bottom:24px;">Create a free account to start ordering.</p>
+    <button onclick="guestGoLogin()" style="margin-bottom:10px;">Sign In / Create Account</button>
+    <button class="btn-secondary" onclick="closeGuestBlock()">Continue Browsing</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN OVERLAY -->
+<div class="ov" id="admLoginOv" onclick="ovBg('admLoginOv',event)">
+  <div class="ovp" style="max-width:400px;">
+    <div class="ovc" onclick="closeOv('admLoginOv')">✕</div>
+    <div style="text-align:center;margin-bottom:22px;">
+      <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;box-shadow:0 4px 14px rgba(201,106,42,0.35);">🛡️</div>
+      <h2 style="margin-bottom:4px;">Admin Access</h2>
+      <p style="color:var(--text3);font-size:13px;">Sign in with your admin credentials</p>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;">Admin Username</div>
+      <input id="admLoginU" placeholder="Enter admin username" autocomplete="off">
+    </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;">Admin Password</div>
+      <div class="input-wrap"><input id="admLoginP" type="password" placeholder="Enter admin password" autocomplete="off"><span class="pw-tog" onclick="togPw('admLoginP',this)">Show</span></div>
+    </div>
+    <div id="admLoginErr" style="color:var(--red);font-size:12px;margin-bottom:12px;min-height:16px;text-align:center;"></div>
+    <button onclick="doAdminLogin()" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;">🛡️ Sign In as Admin</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeOv('admLoginOv')">Cancel</button>
+    <div style="margin-top:16px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border);font-size:11px;color:var(--text3);text-align:center;">
+      🔒 Admin access is restricted to authorized personnel only
+    </div>
+  </div>
+</div>
+
+<!-- HELP OVERLAY -->
+<div class="ov" id="helpOv" onclick="ovBg('helpOv',event)">
+  <div class="ovp">
+    <div class="ovc" onclick="closeOv('helpOv')">✕</div>
+    <h2>Support Center</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+      <span class="live-b"><span class="ldot"></span>All Systems Online</span>
+      <span style="font-size:11px;color:var(--text3);">v4.1 · RY Prime HQ</span>
+    </div>
+    <hr class="divider">
+    <h3 style="margin-bottom:12px;">Frequently Asked Questions</h3>
+    <div id="faqList"></div>
+    <hr class="divider">
+    <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--border);">
+      <p style="font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Need More Help?</p>
+      <p style="font-size:13px;color:var(--text2);line-height:2;">📧 <span style="color:var(--accent);font-weight:500;">esllerraynekassidy37 [at] gmail.com</span><br>📞 <a href="tel:09673069980" style="color:var(--accent);font-weight:500;text-decoration:none;">09673069980</a><br>🕐 Mon–Fri 9AM–6PM · 24/7 Automated</p>
+    </div>
+    <button class="btn-secondary" style="margin-top:14px;" onclick="closeOv('helpOv')">← Back</button>
+  </div>
+</div>
+
+<!-- SETTINGS OVERLAY -->
+<div class="ov" id="settOv" onclick="ovBg('settOv',event)">
+  <div class="ovp narrow">
+    <div class="ovc" onclick="closeOv('settOv')">✕</div>
+    <h2>Settings</h2>
+    <div class="ss"><h4>Order Behavior</h4>
+      <div class="sr"><span>Guest Checkout Allowed</span><label class="tog"><input type="checkbox" id="cfgGC"><span class="togsl"></span></label></div>
+      <div class="sr"><span>Billing Process   </span><select class="ssel" id="cfgInv"><option value="instant">Instant</option><option value="delayed">Delayed</option></select></div>
+    </div>
+    <div class="ss"><h4>Fulfillment</h4>
+      <div class="sr"><span>Processing Speed</span><select class="ssel" id="cfgSpd" onchange="applySpeed(this.value)"><option value="normal">Standard</option><option value="fast">Fast ⚡</option><option value="slow">Eco 🌿</option></select></div>
+      <div class="sr"><span>Fulfillment Hub</span><span style="font-size:12px;color:var(--teal);font-weight:600;">Main Branch</span></div>
+      <div class="sr"><span>Auto-Track After Order</span><label class="tog"><input type="checkbox" id="cfgAT" checked><span class="togsl"></span></label></div>
+    </div>
+    <div class="ss"><h4>Display</h4>
+      <div class="sr"><span>Dark Mode</span><label class="tog"><input type="checkbox" id="cfgDM" onchange="toggleDarkFromSettings(this.checked)"><span class="togsl"></span></label></div>
+      <div class="sr"><span>Animations</span><label class="tog"><input type="checkbox" id="cfgAN" checked onchange="toggleAN(this.checked)"><span class="togsl"></span></label></div>
+    </div>
+    <button onclick="saveSettings()">Save Settings</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeOv('settOv')">← Close</button>
+  </div>
+</div>
+
+<!-- REVIEW OVERLAY -->
+<div class="ov" id="revOv" onclick="ovBg('revOv',event)">
+  <div class="ovp">
+    <div class="ovc" onclick="closeOv('revOv')">✕</div>
+    <h2>Review Your Order</h2>
+    <div id="revBody"></div>
+    <button class="btn-green" onclick="doCheckout()">Confirm &amp; Place Order</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeOv('revOv')">← Edit Cart</button>
+  </div>
+</div>
+
+<!-- RECEIPT OVERLAY -->
+<div class="ov" id="rcptOv" onclick="ovBg('rcptOv',event)">
+  <div class="ovp narrow">
+    <div class="ovc" onclick="closeOv('rcptOv')">✕</div>
+    <h2>Order Receipt</h2>
+    <div id="rcptBody"></div>
+    <button onclick="printReceipt()" class="btn-secondary" style="margin-top:14px;">🖨 Print Receipt</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeOv('rcptOv')">← Close</button>
+  </div>
+</div>
+
+<!-- WISHLIST OVERLAY -->
+<div class="ov" id="wishOv" onclick="ovBg('wishOv',event)">
+  <div class="ovp">
+    <div class="ovc" onclick="closeOv('wishOv')">✕</div>
+    <h2 id="wishOvTitle">♡ Wishlist</h2>
+    <div id="wishBody"></div>
+    <button class="btn-secondary" style="margin-top:14px;" onclick="closeOv('wishOv')">← Close</button>
+  </div>
+</div>
+
+<!-- REVIEW PRODUCT OVERLAY -->
+<div class="ov" id="reviewProdOv" onclick="ovBg('reviewProdOv',event)">
+  <div class="ovp narrow">
+    <div class="ovc" onclick="closeOv('reviewProdOv')">✕</div>
+    <h2>Rate &amp; Review</h2>
+    <p id="reviewProdName" style="font-size:14px;color:var(--text2);margin-bottom:14px;font-weight:500;"></p>
+    <div class="section-label">Your Rating</div>
+    <div class="star-input" id="starInput"><span onclick="setRating(1)">☆</span><span onclick="setRating(2)">☆</span><span onclick="setRating(3)">☆</span><span onclick="setRating(4)">☆</span><span onclick="setRating(5)">☆</span></div>
+    <div id="ratingHint" style="text-align:center;font-size:12px;color:var(--text3);margin-top:4px;min-height:16px;"></div>
+    <textarea id="reviewText" placeholder="Write your review (optional)…" style="margin-top:10px;"></textarea>
+    <button onclick="submitReview()" style="margin-top:10px;">Submit Review</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeOv('reviewProdOv')">← Cancel</button>
+  </div>
+</div>
+
+<!-- ADMIN AUTH OVERLAY (kept for backward compat, hidden) -->
+<div id="admAuthOv" style="display:none;"></div>
+
+<!-- ADMIN OVERLAY -->
+<div class="ov" id="admOv" onclick="ovBg('admOv',event)">
+  <div class="ovp wide">
+    <div class="ovc" onclick="closeOv('admOv')">✕</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;">
+      <div style="width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛡️</div>
+      <div><h2 style="margin:0;padding:0;border:none;">Admin Dashboard</h2><div style="font-size:12px;color:var(--text3);margin-top:1px;" id="admLoggedAs"></div></div>
+      <button class="btn-danger" style="margin-left:auto;width:auto;padding:7px 14px;font-size:12px;" onclick="adminLogout()">Sign Out</button>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+      <div class="adm-stat"><div class="adm-stat-num" id="admTotal">0</div><div class="adm-stat-lbl">Orders</div></div>
+      <div class="adm-stat"><div class="adm-stat-num" id="admRev">₱0</div><div class="adm-stat-lbl">Revenue</div></div>
+      <div class="adm-stat"><div class="adm-stat-num" id="admDone">0</div><div class="adm-stat-lbl">Completed</div></div>
+      <div class="adm-stat"><div class="adm-stat-num" id="admPend">0</div><div class="adm-stat-lbl">In Progress</div></div>
+      <div class="adm-stat"><div class="adm-stat-num" id="admUsers">0</div><div class="adm-stat-lbl">Accounts</div></div>
+      <div class="adm-stat"><div class="adm-stat-num" id="admDisputes" style="color:var(--red);">0</div><div class="adm-stat-lbl">Open Issues</div></div>
+      <div class="adm-stat"><div class="adm-stat-num" id="admRatingsCount" style="color:var(--purple);">0</div><div class="adm-stat-lbl">Exp. Ratings</div></div>
+      <div class="adm-stat"><div class="adm-stat-num" id="admAvgScore" style="color:var(--teal);">—</div><div class="adm-stat-lbl">Avg Score</div></div>
+    </div>
+
+    <!-- Admin tabs -->
+    <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:18px;">
+      <button id="admTab-orders" onclick="admSwitchTab('orders')" style="flex:1;border-radius:0;border:none;background:var(--accent);color:#fff;font-weight:600;padding:10px 8px;margin:0;box-shadow:none;font-size:12px;">📋 Orders</button>
+      <button id="admTab-ratings" onclick="admSwitchTab('ratings')" style="flex:1;border-radius:0;border:none;background:var(--surface2);color:var(--text2);font-weight:500;padding:10px 8px;margin:0;box-shadow:none;font-size:12px;">🎯 Rate Experience</button>
+      <button id="admTab-disputes" onclick="admSwitchTab('disputes')" style="flex:1;border-radius:0;border:none;background:var(--surface2);color:var(--text2);font-weight:500;padding:10px 8px;margin:0;box-shadow:none;font-size:12px;">🚨 Report Issues</button>
+      <button id="admTab-users" onclick="admSwitchTab('users')" style="flex:1;border-radius:0;border:none;background:var(--surface2);color:var(--text2);font-weight:500;padding:10px 8px;margin:0;box-shadow:none;font-size:12px;">👥 Users</button>
+    </div>
+
+    <!-- ORDERS tab -->
+    <div id="admPanel-orders">
+      <div id="admTable" style="overflow-x:auto;"></div>
+      <div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;">
+        <button class="btn-danger" style="width:auto;padding:9px 16px;font-size:12px;" onclick="clearOrders()">🗑 Clear All Orders</button>
+      </div>
+    </div>
+
+    <!-- RATE EXPERIENCE tab -->
+    <div id="admPanel-ratings" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;color:var(--purple);">🎯 Customer Experience Ratings</h3>
+          <p style="font-size:12px;color:var(--text3);margin-top:3px;">All rate experience submissions from customers</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <div style="background:var(--purple-soft);border:1px solid rgba(124,58,237,0.2);border-radius:var(--radius-sm);padding:8px 14px;text-align:center;">
+            <div style="font-size:18px;font-weight:800;color:var(--purple);" id="admRatingsPanelAvg">—</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:1px;">Avg Overall</div>
+          </div>
+        </div>
+      </div>
+      <div id="admRatingsList" style="max-height:460px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- DISPUTES tab -->
+    <div id="admPanel-disputes" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;color:var(--red);">🚨 Customer Report Issues</h3>
+          <p style="font-size:12px;color:var(--text3);margin-top:3px;">All reported issues and disputes from customers</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="admFilterDispute('all')" id="dfilter-all" class="btn-sm" style="background:var(--accent);color:#fff;border:none;width:auto;padding:5px 12px;font-size:11px;margin-top:0;">All</button>
+          <button onclick="admFilterDispute('open')" id="dfilter-open" class="btn-sm btn-secondary" style="width:auto;padding:5px 12px;font-size:11px;margin-top:0;">🔴 Open</button>
+          <button onclick="admFilterDispute('review')" id="dfilter-review" class="btn-sm btn-secondary" style="width:auto;padding:5px 12px;font-size:11px;margin-top:0;">🟡 Review</button>
+          <button onclick="admFilterDispute('resolved')" id="dfilter-resolved" class="btn-sm btn-secondary" style="width:auto;padding:5px 12px;font-size:11px;margin-top:0;">🟢 Resolved</button>
+        </div>
+      </div>
+      <div id="admDisputesList" style="max-height:460px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- USERS tab -->
+    <div id="admPanel-users" style="display:none;">
+      <h3 style="color:var(--teal);margin-bottom:12px;">👥 Registered Accounts</h3>
+      <div id="admUsersList" style="max-height:460px;overflow-y:auto;"></div>
+    </div>
+
+    <div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn-secondary" style="flex:1;min-width:140px;" onclick="closeOv('admOv')">← Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER RATING OVERLAY -->
+<div class="ov" id="orderRatingOv" onclick="ovBg('orderRatingOv',event)">
+  <div class="ovp narrow">
+    <div class="ovc" onclick="closeOv('orderRatingOv')">✕</div>
+    <h2>Rate Your Experience</h2>
+    <p id="orOrderLabel" style="font-size:13px;color:var(--text3);margin-bottom:16px;"></p>
+    <div class="exp-cats" id="orCats">
+      <div class="exp-cat"><div class="exp-cat-label">⚡ Speed</div><div class="exp-stars" id="orSpeed"><span onclick="orRate('speed',1)">☆</span><span onclick="orRate('speed',2)">☆</span><span onclick="orRate('speed',3)">☆</span><span onclick="orRate('speed',4)">☆</span><span onclick="orRate('speed',5)">☆</span></div></div>
+      <div class="exp-cat"><div class="exp-cat-label">📦 Packaging</div><div class="exp-stars" id="orPack"><span onclick="orRate('pack',1)">☆</span><span onclick="orRate('pack',2)">☆</span><span onclick="orRate('pack',3)">☆</span><span onclick="orRate('pack',4)">☆</span><span onclick="orRate('pack',5)">☆</span></div></div>
+      <div class="exp-cat"><div class="exp-cat-label">🤝 Service</div><div class="exp-stars" id="orService"><span onclick="orRate('service',1)">☆</span><span onclick="orRate('service',2)">☆</span><span onclick="orRate('service',3)">☆</span><span onclick="orRate('service',4)">☆</span><span onclick="orRate('service',5)">☆</span></div></div>
+      <div class="exp-cat"><div class="exp-cat-label">✅ Accuracy</div><div class="exp-stars" id="orAccuracy"><span onclick="orRate('accuracy',1)">☆</span><span onclick="orRate('accuracy',2)">☆</span><span onclick="orRate('accuracy',3)">☆</span><span onclick="orRate('accuracy',4)">☆</span><span onclick="orRate('accuracy',5)">☆</span></div></div>
+    </div>
+    <div id="orOverallWrap" style="display:none;" class="overall-badge">
+      <div><div class="overall-score" id="orOverallScore">—</div><div class="overall-label">Overall</div></div>
+      <div><div style="font-size:18px;" id="orOverallStars"></div><div style="font-size:11px;color:var(--text3);margin-top:2px;" id="orOverallLabel"></div></div>
+    </div>
+    <div class="section-label" style="margin-top:4px;">Additional Comments <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></div>
+    <textarea id="orComment" placeholder="Tell us more about your experience…" style="margin-top:6px;min-height:70px;"></textarea>
+    <button onclick="submitOrderRating()" style="margin-top:12px;" class="btn-green">Submit Feedback</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeOv('orderRatingOv')">← Cancel</button>
+  </div>
+</div>
+
+<!-- DISPUTE OVERLAY -->
+<div class="ov" id="disputeOv" onclick="ovBg('disputeOv',event)">
+  <div class="ovp narrow">
+    <div class="ovc" onclick="closeOv('disputeOv')">✕</div>
+    <h2>Report an Issue</h2>
+    <p id="dpOrderLabel" style="font-size:13px;color:var(--text3);margin-bottom:14px;"></p>
+    <div class="section-label">What went wrong?</div>
+    <div class="dispute-type-grid">
+      <button class="dispute-type-btn" id="dt-wrong" onclick="selectDisputeType('wrong_item')"><span class="dti">📦</span>Wrong Item</button>
+      <button class="dispute-type-btn" id="dt-damaged" onclick="selectDisputeType('damaged')"><span class="dti">💔</span>Damaged</button>
+      <button class="dispute-type-btn" id="dt-missing" onclick="selectDisputeType('missing')"><span class="dti">❓</span>Item Missing</button>
+      <button class="dispute-type-btn" id="dt-late" onclick="selectDisputeType('late_delivery')"><span class="dti">⏰</span>Late Delivery</button>
+      <button class="dispute-type-btn" id="dt-payment" onclick="selectDisputeType('payment_issue')"><span class="dti">💳</span>Payment Issue</button>
+      <button class="dispute-type-btn" id="dt-other" onclick="selectDisputeType('other')"><span class="dti">✏️</span>Other</button>
+    </div>
+    <div class="section-label" style="margin-top:4px;">Describe the issue <span style="color:var(--red);">*</span></div>
+    <textarea id="dpDesc" placeholder="Please describe what happened in detail…" style="margin-top:6px;min-height:80px;"></textarea>
+    <div id="dpExistingWrap" style="display:none;margin-top:12px;">
+      <div style="background:var(--red-soft);border:1px solid rgba(192,57,43,0.2);border-radius:var(--radius-sm);padding:12px 14px;">
+        <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px;">⚠ EXISTING DISPUTE</div>
+        <div id="dpExistingInfo" style="font-size:12px;color:var(--text2);line-height:1.8;"></div>
+      </div>
+    </div>
+    <button onclick="submitDispute()" style="margin-top:12px;" class="btn-danger" id="dpSubmitBtn">Submit Dispute</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeOv('disputeOv')">← Cancel</button>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
+<div class="ov" id="logoutOv" onclick="ovBg('logoutOv',event)">
+  <div class="ovp narrow" style="text-align:center;max-width:360px;">
+    <h2 style="justify-content:center;">Sign Out</h2>
+    <p style="font-size:14px;color:var(--text2);margin:12px 0 24px;line-height:1.7;">Are you sure you want to sign out?<br><span style="color:var(--text3);font-size:12px;">Your cart will be cleared.</span></p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-danger" onclick="confirmLogout()" style="flex:1;border:1px solid rgba(192,57,43,0.3);padding:12px;">Yes, Sign Out</button>
+      <button class="btn-secondary" onclick="closeOv('logoutOv')" style="flex:1;padding:12px;">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="cartModal" class="cart-modal-ov">
+  <div class="cart-modal-box">
+    <div class="cart-modal-icon">🛒</div>
+    <div class="cart-modal-check">✓</div>
+    <div class="cart-modal-title">Added to Cart!</div>
+    <div class="cart-modal-name" id="cartModalName"></div>
+    <div class="cart-modal-meta" id="cartModalMeta"></div>
+    <div class="cart-modal-price" id="cartModalPrice"></div>
+    <div class="cart-modal-actions">
+      <button class="cart-modal-btn-sec" onclick="closeCartModal()">Continue Shopping</button>
+      <button class="cart-modal-btn-pri" onclick="closeCartModal();switchTab('cartTab')">View Cart 🛒</button>
+    </div>
+  </div>
+</div>
+<script src="Script.js"></script>
+</body>
+</html>
